@@ -1,25 +1,50 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0"><dict>
-    <key>CFBundleName</key><string>StudioPrompter</string>
-    <key>CFBundleDisplayName</key><string>StudioPrompter</string>
-    <key>CFBundleIdentifier</key><string>studio.local.prompter</string>
-    <key>CFBundleVersion</key><string>5</string>
-    <key>CFBundleShortVersionString</key><string>0.2.0</string>
-    <key>CFBundleExecutable</key><string>Prompter</string>
-    <key>CFBundleIconFile</key><string>AppIcon</string>
-    <key>CFBundlePackageType</key><string>APPL</string>
-    <key>LSMinimumSystemVersion</key><string>13.3</string>
-    <key>NSHighResolutionCapable</key><true/>
-    <key>NSPrincipalClass</key><string>NSApplication</string>
-    <key>NSLocalNetworkUsageDescription</key><string>StudioPrompter connects to your paired iPad to display your script locally.</string>
-    <key>NSBonjourServices</key><array><string>_studioprompt._tcp</string></array>
-    <key>NSMicrophoneUsageDescription</key><string>Prompter uses your selected microphone for local Whisper transcription and voice-controlled scrolling. Audio stays on this Mac.</string>
-    <key>SUPublicEDKey</key><string>mwZ7BoLOmu0MdEy5FBsnttLXow6/7MR18qxbTc+/hG4=</string>
-    <key>SUFeedURL</key><string>https://raw.githubusercontent.com/codebooker/StudioPrompter/main/updates/tester-appcast.xml</string>
-    <key>SUEnableAutomaticChecks</key><false/>
-    <key>SUAllowsAutomaticUpdates</key><false/>
-    <key>SUAutomaticallyUpdate</key><false/>
-    <key>SUSendProfileInfo</key><false/>
-    <key>SUVerifyUpdateBeforeExtraction</key><true/>
-</dict></plist>
+<plist version="1.0">
+<dict>
+	<key>CFBundleDisplayName</key>
+	<string>StudioPrompter</string>
+	<key>CFBundleExecutable</key>
+	<string>Prompter</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
+	<key>CFBundleIdentifier</key>
+	<string>studio.local.prompter</string>
+	<key>CFBundleName</key>
+	<string>StudioPrompter</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>0.2.1</string>
+	<key>CFBundleVersion</key>
+	<string>6</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>13.3</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_studioprompt._tcp</string>
+	</array>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>StudioPrompter connects to your paired iPad to display your script locally.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Prompter uses your selected microphone for local Whisper transcription and voice-controlled scrolling. Audio stays on this Mac.</string>
+	<key>NSPrincipalClass</key>
+	<string>NSApplication</string>
+	<key>SUAllowsAutomaticUpdates</key>
+	<false/>
+	<key>SUAutomaticallyUpdate</key>
+	<false/>
+	<key>SUEnableAutomaticChecks</key>
+	<false/>
+	<key>SUFeedURL</key>
+	<string>https://raw.githubusercontent.com/codebooker/StudioPrompter/main/updates/tester-appcast.xml</string>
+	<key>SUPublicEDKey</key>
+	<string>mwZ7BoLOmu0MdEy5FBsnttLXow6/7MR18qxbTc+/hG4=</string>
+	<key>SUSendProfileInfo</key>
+	<false/>
+	<key>SUVerifyUpdateBeforeExtraction</key>
+	<true/>
+</dict>
+</plist>
