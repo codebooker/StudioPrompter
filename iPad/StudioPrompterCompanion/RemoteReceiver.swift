@@ -11,7 +11,7 @@ final class RemoteReceiver: ObservableObject {
         var id: String { String(describing: endpoint) }
     }
     @Published var hosts: [Host] = []
-    @Published var status = "Looking for StudioPrompter on your Mac…"
+    @Published var status = "Looking for StudioPrompter producers…"
     @Published var document: RemoteDocument?
     @Published var playback: RemotePlayback?
     @Published var connected = false
@@ -32,7 +32,7 @@ final class RemoteReceiver: ObservableObject {
         do {
             pairedMac = try PairingStorage.load(SavedMac.self, from: pairingURL)
             if pairedMac?.removed == true { status = Self.removedMessage }
-        } catch { status = "Saved pairing could not be read. Enter the Mac’s pairing code to connect again." }
+        } catch { status = "Saved pairing could not be read. Enter the producer’s pairing code to connect again." }
     }
     static let removedMessage = "This iPad was removed by the producer. Pair again to reconnect."
     func browse() {
@@ -62,7 +62,7 @@ final class RemoteReceiver: ObservableObject {
     }
     func restartDiscovery() {
         browser?.cancel(); browser = nil; hosts = []
-        if pairedMac?.removed != true { status = "Looking for StudioPrompter on your Mac…" }
+        if pairedMac?.removed != true { status = "Looking for StudioPrompter producers…" }
         browse()
     }
     func connect(_ host: Host) {
@@ -101,7 +101,7 @@ final class RemoteReceiver: ObservableObject {
                 let wasConnected = self.connected
                 self.playback = state; self.connected = true; self.connecting = false
                 if !wasConnected { self.revealControls() }
-                self.status = "Connected to your Mac"; UIApplication.shared.isIdleTimerDisabled = true
+                self.status = "Connected to your producer"; UIApplication.shared.isIdleTimerDisabled = true
             case .removed:
                 guard var pairing = saved ?? self.pairedMac else { connection?.close(); return }
                 pairing.removed = true

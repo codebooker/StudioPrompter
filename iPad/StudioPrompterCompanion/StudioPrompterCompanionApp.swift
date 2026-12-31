@@ -48,32 +48,32 @@ struct CompanionView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 24) {
                         Label("StudioPrompter Companion", systemImage: "text.alignleft").font(.system(size: 30, weight: .semibold))
-                        Text("The reading display for StudioPrompter on your Mac.").font(.title2).foregroundStyle(.secondary)
+                        Text("The reading display for your StudioPrompter producer.").font(.title2).foregroundStyle(.secondary)
                         VStack(alignment: .leading, spacing: 8) {
                             Label("Connect to the same network", systemImage: "wifi").font(.headline)
-                            Text("Connect your iPad to the same Wi-Fi network as your Mac. A Mac connected by Ethernet to that same network works too.")
+                            Text("Connect your iPad and producer computer to the same local network. Wi-Fi and Ethernet can be used together on that network.")
                                 .foregroundStyle(.secondary)
                         }.padding(18).frame(maxWidth: .infinity, alignment: .leading)
                             .background(accent.opacity(0.10), in: RoundedRectangle(cornerRadius: 12))
                         if let pairedHost = receiver.pairedMac {
                             VStack(alignment: .leading, spacing: 14) {
                                 Label(pairedHost.name, systemImage: "desktopcomputer").font(.headline)
-                                Text(pairedHost.removed ? "This iPad was removed by the producer. Pair again to reconnect." : "This Mac is remembered. Reconnect to pick up its current script position.")
+                                Text(pairedHost.removed ? "This iPad was removed by the producer. Pair again to reconnect." : "This producer is remembered. Reconnect to pick up its current script position.")
                                     .font(.callout).foregroundStyle(.secondary)
                                 HStack {
                                     if !pairedHost.removed {
                                         Button(receiver.connecting ? "Connecting…" : "Reconnect", action: receiver.reconnect)
                                             .buttonStyle(.borderedProminent).disabled(receiver.connecting)
                                     }
-                                    Button(pairedHost.removed ? "Pair again" : "Forget Mac", action: receiver.forgetMac)
+                                    Button(pairedHost.removed ? "Pair again" : "Forget producer", action: receiver.forgetMac)
                                         .buttonStyle(.bordered).disabled(receiver.connecting)
                                 }
-                                Text("Pairings survive app and device restarts. Forget Mac clears the pairing on this iPad.")
+                                Text("Pairings survive app and device restarts. Forget producer clears the pairing on this iPad.")
                                     .font(.footnote).foregroundStyle(.secondary)
                             }.padding(18).frame(maxWidth: .infinity, alignment: .leading)
                                 .background(.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 12))
                         } else {
-                        Text("On your Mac, choose Prompter Output → Connect iPad. Enter its pairing code here, then select your Mac.")
+                        Text("On your producer, open Prompter Output and connect a tablet. Match the discovery name shown there, enter its pairing code here, then select that producer.")
                         TextField("ABCD–EFGH–JKLM", text: $receiver.code)
                             .font(.system(size: 24, weight: .medium, design: .monospaced))
                             .textInputAutocapitalization(.characters).autocorrectionDisabled()
@@ -88,7 +88,7 @@ struct CompanionView: View {
                             }
                             if receiver.hosts.isEmpty {
                                 VStack(alignment: .leading, spacing: 12) {
-                                    Label("Looking for your Mac…", systemImage: "wifi").font(.headline)
+                                    Label("Looking for StudioPrompter…", systemImage: "wifi").font(.headline)
                                     Text("Check that both devices are on the same network and Local Network access is allowed for both apps. Guest or public Wi-Fi can block devices from finding each other.")
                                         .font(.callout).foregroundStyle(.secondary)
                                     Button("Search again", action: receiver.restartDiscovery)
@@ -98,7 +98,7 @@ struct CompanionView: View {
                         }
                         if receiver.pairedMac != nil { Button("Search again", action: receiver.restartDiscovery).disabled(receiver.connecting) }
                         Text(receiver.status).font(.callout).foregroundStyle(.secondary)
-                        Text("Your script travels over an encrypted local connection. No internet connection is needed. Speech recognition and controls stay on the Mac.")
+                        Text("Your script travels over an encrypted local connection. No internet connection is needed. Speech recognition and controls stay on the producer computer.")
                             .font(.footnote).foregroundStyle(.secondary)
                     }.frame(maxWidth: 560).padding(40).frame(maxWidth: .infinity)
                 }
