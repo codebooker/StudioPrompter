@@ -80,11 +80,13 @@ Using an audio interface? Select the interviewer's isolated channel so the guest
 
 ## Get StudioPrompter
 
-**[Download StudioPrompter 0.2.0 for Mac (.dmg)](https://github.com/codebooker/StudioPrompter/releases/download/0.2.0/StudioPrompter-0.2.0-macos-arm64.dmg)** · [Release notes and ZIP](https://github.com/codebooker/StudioPrompter/releases/tag/0.2.0)
+**[Download StudioPrompter 0.2.1 for Mac (.dmg)](https://github.com/codebooker/StudioPrompter/releases/download/0.2.1/StudioPrompter-0.2.1-macos-arm64.dmg)** · [Release notes and ZIP](https://github.com/codebooker/StudioPrompter/releases/tag/0.2.1)
 
 For **Apple silicon Macs (M1 or newer), macOS 13.3+**. Open the DMG, drag `StudioPrompter.app` into Applications, and open it. A ZIP is also available on the release page. This early build is not notarized: if macOS blocks the first launch, use **System Settings → Privacy & Security → Open Anyway** for StudioPrompter. See [Apple’s instructions](https://support.apple.com/en-us/102445).
 
 Follow script, Adaptive pace, the Markdown editor, bookmarks, dual-display output, **Webcam Layout**, and **iPad output** are included. **“Hey Teleprompter” commands and optional local command AI are available as experimental features** in this tester release. This is a tester release, not a production-readiness claim; [remaining validation](docs/TESTING.md) is documented.
+
+[0.2.1 audio startup hotfix](docs/RELEASE-NOTES-0.2.1.md) adds input validation and recoverable audio-engine errors for external USB interfaces. Hardware confirmation on the reported Mac Studio/RØDECaster setup is pending.
 
 [What changed in 0.2.0](docs/RELEASE-NOTES-0.2.0.md): iPad output, saved pairings, connection recovery, producer access controls, and an uncluttered companion display. Webcam Layout and experimental hands-free commands remain included.
 
