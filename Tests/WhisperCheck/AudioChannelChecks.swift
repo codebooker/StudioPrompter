@@ -1,7 +1,16 @@
 import AVFoundation
 import PrompterSpeech
+import PrompterAudioGuard
 
 func runAudioChannelChecks() throws {
+    do {
+        try SPAudioExceptionGuard.perform {
+            NSException(name: .invalidArgumentException, reason: "Test invalid USB input format", userInfo: nil).raise()
+        }
+        fatalError("An audio exception must become a Swift error")
+    } catch {
+        guard error.localizedDescription.contains("Test invalid USB input format") else { throw error }
+    }
     func convertedRMS(activeChannel: Int, selectedChannel: Int, channels: Int, interleaved: Bool) throws -> Double {
         let layout = AVAudioChannelLayout(layoutTag: kAudioChannelLayoutTag_DiscreteInOrder | UInt32(channels))!
         let format = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: 48000, interleaved: interleaved, channelLayout: layout)
@@ -35,6 +44,14 @@ func runAudioChannelChecks() throws {
         let finalChannel = try convertedRMS(activeChannel: 20, selectedChannel: 20, channels: 20, interleaved: interleaved)
         guard finalChannel > 0.3 else { throw NSError(domain: "ChannelCheck", code: 4, userInfo: [NSLocalizedDescriptionKey: "Last channel missing: \(finalChannel), interleaved \(interleaved)"]) }
     }
+    do {
+        _ = try MicrophoneCapture.validatedInput(deviceID: UInt32.max, channel: 1)
+        fatalError("A missing device must fail before initializing the audio engine")
+    } catch { }
+    do {
+        _ = try MicrophoneCapture.validatedInput(deviceID: nil, channel: 0)
+        fatalError("Invalid input channels must fail before initializing the audio engine")
+    } catch { }
     let mono = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: 48000, channels: 1, interleaved: false)!
     do { _ = try InputChannelConverter.make(from: mono, channel: 2); fatalError("Missing channel must fail instead of falling back to a mix") }
     catch { }

@@ -2,6 +2,7 @@ import Foundation
 import AVFoundation
 import CoreAudio
 import WhisperKit
+import PrompterAudioGuard
 
 public struct Microphone: Identifiable, Hashable {
     public let id: UInt32
@@ -36,6 +37,7 @@ public struct AudioSnapshot: Sendable {
 /// inference loop exchange snapshots under a lock instead of sharing mutable arrays.
 public final class MicrophoneCapture: @unchecked Sendable {
     private let lock = NSLock()
+    private var tapInstalled = false
     private var engine: AVAudioEngine?
     private var samples: [Float] = []
     private var total = 0
@@ -78,12 +80,50 @@ public final class MicrophoneCapture: @unchecked Sendable {
         let buffer = Array(samples.suffix(8 * 16000))
         return AudioSnapshot(samples: buffer, start: Double(total - buffer.count) / 16000, end: Double(total) / 16000, decibels: decibels, lastVoice: lastVoice, lastBuffer: lastBuffer)
     }
+    /// Resolve and validate the device before touching AVAudioEngine.inputNode.
+    /// On Macs without a built-in mic, Core Audio may have no default input.
+    public static func validatedInput(deviceID: UInt32?, channel: Int) throws -> UInt32 {
+        func unavailable(_ message: String) -> NSError {
+            NSError(domain: "PrompterMicrophone", code: 2, userInfo: [NSLocalizedDescriptionKey: message])
+        }
+        var device = deviceID ?? 0
+        if device == 0 {
+            var address = AudioObjectPropertyAddress(mSelector: kAudioHardwarePropertyDefaultInputDevice, mScope: kAudioObjectPropertyScopeGlobal, mElement: kAudioObjectPropertyElementMain)
+            var size = UInt32(MemoryLayout<UInt32>.size)
+            guard AudioObjectGetPropertyData(AudioObjectID(kAudioObjectSystemObject), &address, 0, nil, &size, &device) == noErr, device != 0 else {
+                throw unavailable("No microphone is available. Connect an audio input and choose it in Voice settings before pressing Play.")
+            }
+        }
+        var alive: UInt32 = 0
+        var size = UInt32(MemoryLayout<UInt32>.size)
+        var address = AudioObjectPropertyAddress(mSelector: kAudioDevicePropertyDeviceIsAlive, mScope: kAudioObjectPropertyScopeGlobal, mElement: kAudioObjectPropertyElementMain)
+        guard AudioObjectGetPropertyData(device, &address, 0, nil, &size, &alive) == noErr, alive != 0 else {
+            throw unavailable("The selected microphone is disconnected or unavailable. Choose an available input in Voice settings.")
+        }
+        guard channels(deviceID: device).contains(where: { $0.id == channel }) else {
+            throw unavailable("The selected microphone channel is unavailable. Choose an available input and channel in Voice settings.")
+        }
+        return device
+    }
     public func start(deviceID: UInt32?, channel: Int) throws {
         stop()
+        let device = try Self.validatedInput(deviceID: deviceID, channel: channel)
+        do {
+            var swiftError: Error?
+            try SPAudioExceptionGuard.perform {
+                do { try self.startEngine(deviceID: device, channel: channel) }
+                catch { swiftError = error }
+            }
+            if let swiftError { throw swiftError }
+        } catch { stop(); throw error }
+    }
+    private func startEngine(deviceID: UInt32, channel: Int) throws {
+        var resolvedDevice = deviceID
         let engine = AVAudioEngine()
+        self.engine = engine
         let input = engine.inputNode
-        if var deviceID, let unit = input.audioUnit {
-            let result = AudioUnitSetProperty(unit, kAudioOutputUnitProperty_CurrentDevice, kAudioUnitScope_Global, 0, &deviceID, UInt32(MemoryLayout<UInt32>.size))
+        if let unit = input.audioUnit {
+            let result = AudioUnitSetProperty(unit, kAudioOutputUnitProperty_CurrentDevice, kAudioUnitScope_Global, 0, &resolvedDevice, UInt32(MemoryLayout<UInt32>.size))
             guard result == noErr else { throw failure("Could not open the selected microphone (\(result)).") }
         }
         let sourceFormat = input.outputFormat(forBus: 0)
@@ -93,6 +133,7 @@ public final class MicrophoneCapture: @unchecked Sendable {
         samples = []; total = 0; lastVoice = 0; lastBuffer = ProcessInfo.processInfo.systemUptime; decibels = -100; active = true
         lock.unlock()
         input.installTap(onBus: 0, bufferSize: AVAudioFrameCount(sourceFormat.sampleRate / 10), format: sourceFormat) { [weak self] buffer, _ in
+            guard buffer.format == sourceFormat else { return }
             let capacity = AVAudioFrameCount(ceil(Double(buffer.frameLength) * 16000 / sourceFormat.sampleRate)) + 64
             guard let converted = AVAudioPCMBuffer(pcmFormat: target, frameCapacity: capacity) else { return }
             var supplied = false
@@ -104,7 +145,7 @@ public final class MicrophoneCapture: @unchecked Sendable {
             guard error == nil, converted.frameLength > 0, let data = converted.floatChannelData?[0] else { return }
             self?.append(Array(UnsafeBufferPointer(start: data, count: Int(converted.frameLength))))
         }
-        self.engine = engine
+        tapInstalled = true
         do { engine.prepare(); try engine.start() }
         catch { stop(); throw error }
     }
@@ -123,7 +164,13 @@ public final class MicrophoneCapture: @unchecked Sendable {
     }
     public func stop() {
         lock.lock(); active = false; samples = []; decibels = -100; lock.unlock()
-        if let engine { engine.stop(); engine.inputNode.removeTap(onBus: 0) }
+        if let engine {
+            try? SPAudioExceptionGuard.perform {
+                engine.stop()
+                if self.tapInstalled { engine.inputNode.removeTap(onBus: 0) }
+            }
+        }
+        tapInstalled = false
         engine = nil
     }
     private func failure(_ message: String) -> NSError { NSError(domain: "PrompterMicrophone", code: 1, userInfo: [NSLocalizedDescriptionKey: message]) }
